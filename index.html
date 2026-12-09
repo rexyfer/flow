@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Flow – Prototipe</title>
+<title>Flow</title>
+<meta name="theme-color" content="#f3f7ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flow">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+
 <meta name="claude:search" content="Prototipe aplikasi keuangan pribadi bernama Flow untuk iPhone dan iPad. Pengguna membuat profil, berpindah antar tab Beranda, Transaksi, Anggaran, Laporan dan Lainnya, memilih bulan, dan bisa menyalakan data contoh. Tampilan terang biru dan putih bergaya aplikasi iOS.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,6 +25,7 @@
 :root{color-scheme:light;--bg:#f3f7ff;--card:#fff;--ink:#0b1633;--mute:#62708f;--line:#e3eaf7;--blue:#1f6bff;--deep:#0b3fbf;--in:#0a9a5c;--out:#e23a4b;--soft:#e8f0ff}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
 .app{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 110px)}
@@ -31,13 +41,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <style>
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em}
-.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(150deg,#4b8bff,var(--deep));display:grid;place-items:center;flex:none}
+.logo{width:42px;height:42px;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(11,63,191,.14);display:grid;place-items:center;flex:none;overflow:hidden}
 .prof{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;max-width:55%}
 .prof span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;background:var(--blue);flex:none}
 </style>
 <header class="top" id="top" hidden>
-  <div class="brand"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M3 9c3-3 6 3 9 0s6 3 9 0"/><path d="M3 15c3-3 6 3 9 0s6 3 9 0" opacity=".6"/></svg></div>Flow</div>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 1024 1024" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f86ff"/><stop offset="1" stop-color="#0b3fbf"/></linearGradient><linearGradient id="lgK" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ec0ff"/><stop offset="1" stop-color="#5b8fff"/></linearGradient><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d7e5ff"/></linearGradient><linearGradient id="lgT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f6bff"/><stop offset="1" stop-color="#0a2f9e"/></linearGradient></defs><g transform="translate(512 530) scale(1.08) translate(-530 -520)"><rect x="232" y="330" width="520" height="300" rx="56" fill="url(#lgK)" transform="rotate(-8 492 480)"/><circle cx="610" cy="318" r="118" fill="url(#lgC)" stroke="#bcd3ff" stroke-width="10"/><text x="610" y="352" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="800" font-size="96" fill="#1f6bff">Rp</text><rect x="212" y="410" width="600" height="360" rx="72" fill="url(#lgB)"/><rect x="590" y="530" width="260" height="140" rx="70" fill="url(#lgT)"/><circle cx="660" cy="600" r="30" fill="#fff"/><path d="M282 700 L372 630 L432 664 L528 574 M488 570 H534 V616" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>Flow</div>
   <button class="prof" id="profBtn" aria-label="Ganti profil"><span class="av" id="profAv"></span><span id="profName"></span><svg width="12" height="12" viewBox="0 0 12 12" style="flex:none"><path d="M2 4l4 4 4-4" stroke="currentColor" fill="none" stroke-width="1.6"/></svg></button>
 </header>
 <p class="note" id="demoNote" hidden>Mode data contoh menyala · angka ini bukan data Anda</p>
@@ -75,7 +85,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 <style>
 .welcome{text-align:center;padding:8vh 8px 20px}
-.welcome .logo{width:84px;height:84px;border-radius:26px;margin:0 auto 18px;box-shadow:0 16px 34px rgba(11,63,191,.3)}
+.welcome .logo{width:96px;height:96px;border-radius:26px;margin:0 auto 18px;box-shadow:0 16px 34px rgba(11,63,191,.18)}
 .welcome h1{font-size:34px;line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
 .welcome p{color:var(--mute);margin:0 auto 22px;max-width:30em}
 .welcome form{max-width:420px;margin:0 auto;text-align:left}
@@ -429,7 +439,7 @@ const readDraft=()=>{const g=id=>document.getElementById(id);if(!g('tf'))return;
 function render(){
  const has=S.profiles.length>0;
  document.getElementById('top').hidden=!has;document.getElementById('tabBar').hidden=!has;document.getElementById('fab').hidden=!has;
- if(!has){document.getElementById('demoNote').hidden=true;document.getElementById('view').innerHTML=`<section class="welcome"><div class="logo"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 9c3-3 6 3 9 0s6 3 9 0"/><path d="M3 15c3-3 6 3 9 0s6 3 9 0" opacity=".6"/></svg></div><h1>Selamat datang di Flow</h1><p>Catat pemasukan, pengeluaran, anggaran dan tabungan. Semua data tersimpan di perangkat ini saja.</p>${profForm()}</section>`;return}
+ if(!has){document.getElementById('demoNote').hidden=true;document.getElementById('view').innerHTML=`<section class="welcome"><div class="logo">${document.querySelector('.brand .logo').innerHTML.replace(/lg([BKCT])/g,'lw$1')}</div><h1>Selamat datang di Flow</h1><p>Catat pemasukan, pengeluaran, anggaran dan tabungan. Semua data tersimpan di perangkat ini saja.</p>${profForm()}</section>`;return}
  const r=route(),p=P();
  document.getElementById('demoNote').hidden=!S.demo;
  document.getElementById('profName').textContent=p.name;const av=document.getElementById('profAv');av.textContent=p.name[0].toUpperCase();av.style.background=p.color;
