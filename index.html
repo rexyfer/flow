@@ -645,7 +645,9 @@ setInterval(()=>{if(!btcVisible()||priceBusy)return;const p=btcPrice();if(!p||p.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&S.profiles.length&&btcList().length)fetchPrice(false)});
 addEventListener('hashchange',()=>{if(route()=='anggaran'&&btcList().length)fetchPrice(false)});
 if(S.profiles.length&&btcList().length)setTimeout(()=>fetchPrice(false),300);
-try{if('serviceWorker' in navigator&&!inArtifact()&&(location.protocol=='https:'||location.hostname=='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&!inArtifact()&&(location.protocol=='https:'||location.hostname=='localhost')){const had=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded&&!bg.classList.contains('open')){reloaded=true;location.reload()}});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const up=()=>r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')up()})}).catch(()=>{})}}catch(e){}
 render();
 }
 </script>

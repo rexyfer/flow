@@ -1,5 +1,5 @@
 // Flow – penyimpanan offline sederhana
-const CACHE = 'flow-v9';
+const CACHE = 'flow-v10';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -22,7 +22,8 @@ self.addEventListener('fetch', e => {
   // Halaman aplikasi: ambil versi terbaru jika ada internet, jika tidak pakai simpanan
   if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'))) {
     e.respondWith(
-      fetch(req).then(res => {
+      fetch(url.pathname.endsWith('.html') ? req.url : './index.html', { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
+        if (!res.ok) throw new Error(res.status);
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put('./index.html', copy));
         return res;
