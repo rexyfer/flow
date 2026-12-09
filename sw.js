@@ -1,5 +1,5 @@
 // Flow – penyimpanan offline sederhana
-const CACHE = 'flow-v6';
+const CACHE = 'flow-v8';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -30,6 +30,9 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
+
+  // Harga Bitcoin dan data dari situs lain: selalu langsung dari internet, tidak disimpan
+  if (url.origin !== location.origin && !/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
 
   // File lain (huruf, ikon): pakai simpanan dulu, lalu perbarui
   e.respondWith(

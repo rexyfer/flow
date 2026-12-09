@@ -150,6 +150,15 @@ button.row{width:100%;border-left:0;border-right:0;border-bottom:0;background:no
 .rep-net{background:linear-gradient(160deg,#f4f8ff,#fff)}
 @media(max-width:380px){.donut-wrap{grid-template-columns:1fr}}
 </style>
+<style>
+.btc{background:linear-gradient(150deg,#fff,#f1f6ff);border-color:#d6e3ff}
+.btc-dot{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:800}
+.pill{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}.pill.up{background:#e3f6ec;color:var(--in)}.pill.down{background:#fdecee;color:var(--out)}
+</style>
+<style>
+.live{font-size:10px;vertical-align:1px;color:#9aa6c0}.live.on{color:var(--in)}.live.busy{color:var(--blue);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+</style>
 <script>
 {
 const KEY='flow.v1';
@@ -167,7 +176,7 @@ const today=()=>ymd(new Date());
 const uid=()=>Math.random().toString(36).slice(2,10);
 const toInt=s=>parseInt(String(s).replace(/\D/g,''),10)||0;
 const fmtIn=n=>n?'Rp '+n.toLocaleString('id-ID'):'';
-const blank=(name,color)=>({id:uid(),name,color,acc:[],tx:[],bud:[],goals:[],debt:[],cats:JSON.parse(JSON.stringify(DEFCATS))});
+const blank=(name,color)=>({id:uid(),name,color,acc:[],tx:[],bud:[],goals:[],debt:[],btc:[],cats:JSON.parse(JSON.stringify(DEFCATS))});
 
 /* ---------- penyimpanan di perangkat ---------- */
 let S={profiles:[],active:null,demo:false};
@@ -183,6 +192,7 @@ const normP=p=>{p=p&&typeof p=='object'?p:{};const cats=p.cats&&typeof p.cats=='
  bud:arr(p.bud).map(b=>({c:str(b.c,20),l:int(b.l)})).filter(b=>b.c),
  goals:arr(p.goals).map(g=>({id:str(g.id,20)||uid(),n:str(g.n,30)||'Target',t:int(g.t),due:dstr(g.due),dep:arr(g.dep).filter(x=>dstr(x.d)).map(x=>({id:str(x.id,20)||uid(),d:x.d,v:Math.round(Number(x.v))||0,t:int(x.t)}))})),
  debt:arr(p.debt).filter(d=>dstr(d.d)).map(d=>({id:str(d.id,20)||uid(),p:str(d.p,30)||'?',t:d.t=='utang'?'utang':'piutang',v:int(d.v),n:str(d.n,40),d:d.d,due:dstr(d.due),acc:str(d.acc,20),ts:int(d.ts),pay:arr(d.pay).filter(x=>dstr(x.d)).map(x=>({id:str(x.id,20)||uid(),d:x.d,v:int(x.v),acc:str(x.acc,20),t:int(x.t)}))})),
+ btc:arr(p.btc).filter(x=>dstr(x.d)&&(x.k=='buy'||x.k=='sell')).map(x=>({id:str(x.id,20)||uid(),k:x.k,d:x.d,s:int(x.s),v:int(x.v),n:str(x.n,40),t:int(x.t)})).filter(x=>x.s>0),
  cats:{out:arr(cats.out).map(c=>str(c,20)).filter(Boolean),in:arr(cats.in).map(c=>str(c,20)).filter(Boolean)}}};
 S.profiles=S.profiles.map(normP);S.profiles.forEach(p=>{if(!p.cats.out.length&&!p.cats.in.length)p.cats=JSON.parse(JSON.stringify(DEFCATS))});
 if(S.profiles.length&&!S.profiles.some(p=>p.id==S.active))S.active=S.profiles[0].id;
@@ -196,6 +206,7 @@ const demo=(()=>{const y=now.getFullYear(),m=now.getMonth(),d=k=>ymd(new Date(y,
  tx:[{id:'1',d:d(0),n:'Gaji',c:'Gaji',a:'b',k:'in',v:8500000},{id:'2',d:d(0),n:'Makan siang',c:'Makan',a:'t',k:'out',v:45000},{id:'3',d:d(1),n:'Bensin',c:'Transport',a:'t',k:'out',v:60000},{id:'4',d:d(1),n:'Pulsa & data',c:'Tagihan',a:'g',k:'out',v:100000},{id:'5',d:d(2),n:'Belanja bulanan',c:'Belanja',a:'b',k:'out',v:725000},{id:'6',d:d(3),n:'Nonton',c:'Hiburan',a:'g',k:'out',v:90000},{id:'7',d:d(4),n:'Ke tabungan',c:'',a:'b',to:'s',k:'tr',v:1000000}],
  bud:[{c:'Makan',l:1800000},{c:'Transport',l:600000},{c:'Belanja',l:700000},{c:'Hiburan',l:300000}],
  goals:[{id:'g1',n:'Dana darurat',t:20000000,due:'',dep:[{id:'x1',d:d(5),v:12000000}]},{id:'g2',n:'Liburan',t:6000000,due:ymd(new Date(y,m+6,1)),dep:[{id:'x2',d:d(5),v:2500000}]}],
+ btc:[{id:'b1',k:'buy',d:d(20),s:150000,v:2400000,n:'Tokocrypto',t:1},{id:'b2',k:'buy',d:d(8),s:80000,v:1350000,n:'Binance',t:2}],
  debt:[{id:'d1',p:'Budi',t:'piutang',v:500000,d:d(6),due:'',acc:'',n:'Pinjam untuk servis motor',pay:[{id:'y1',d:d(2),v:200000,acc:''}]},{id:'d2',p:'Koperasi',t:'utang',v:1200000,d:d(6),due:ymd(new Date(y,m+1,10)),acc:'',n:'',pay:[]}],cats:DEFCATS}})();
 
 const P=()=>S.profiles.find(p=>p.id==S.active)||S.profiles[0];
@@ -273,6 +284,7 @@ const views={
   return `<h2 style="margin-top:6px">Anggaran · ${BLN[cur.m]} <button id="budNew">+ Tambah</button></h2>
   ${d.bud.length?`<div class="box" style="margin-bottom:10px"><small>Terpakai dari total anggaran</small><b class="num ${bu>bl?'minus':''}">${rp(bu)} / ${rp(bl)}</b><div class="bar"><i class="${bu>bl?'warn':''}" style="width:${Math.min(100,bl?bu/bl*100:0)}%"></i></div></div>`:''}
   <div class="list">${d.bud.map(budRow).join('')||empty('Belum ada anggaran','Atur batas belanja per kategori.',['Buat anggaran','id="budNew"'])}</div>
+  <h2>Bitcoin <button id="btcNew">+ Catat</button></h2><div id="btcWrap">${btcCard()}</div>
   <h2>Tabungan & target <button id="goalNew">+ Tambah</button></h2><div class="list">${d.goals.map(g=>{const v=goalSaved(g),pc=g.t?Math.round(v/g.t*100):0;return `<button class="row" data-goal="${esc(g.id)}" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(g.n)}</b><span class="num">${v>=g.t?'Tercapai ✓':pc+'%'}</span></div><div class="bar"><i style="width:${Math.min(100,pc)}%"></i></div><small style="color:var(--mute);display:block">${rp(v)} dari ${rp(g.t)}${g.due?' · target '+fmtD(g.due)+' '+g.due.slice(0,4):''}</small></button>`}).join('')||empty('Belum ada target tabungan','Misalnya dana darurat atau liburan.',['Buat target','id="goalNew"'])}</div>
   <h2>Utang & piutang <button id="debtNew">+ Catat</button></h2>
   ${pl.length?`<div class="io" style="margin:0 0 10px;padding:0"><div class="box"><small>Orang berutang ke saya</small><b class="num plus">${rp(totPi)}</b></div><div class="box"><small>Saya berutang</small><b class="num minus">${rp(totUt)}</b></div></div>`:''}
@@ -361,6 +373,53 @@ function depForm(sign,x){if(demoBlock())return;open(`<h2 style="margin-top:0">${
  <input class="amt num ${sign>0?'k-in':'k-out'}" id="amt" inputmode="numeric" placeholder="Rp 0" value="${x?fmtIn(Math.abs(x.v)):''}">
  <label class="field">Tanggal<input type="date" id="dt" value="${x?x.d:today()}"></label><p class="err" id="derr"></p>
  <button class="btn" type="submit">Simpan</button>${x?'<button class="btn danger" type="button" id="depDel">Hapus catatan</button>':''}<button class="btn ghost" type="button" id="goalBack">Batal</button></form>`)}
+
+/* ---------- bitcoin ---------- */
+const fmtBTC=sats=>(sats/1e8).toLocaleString('id-ID',{minimumFractionDigits:0,maximumFractionDigits:8});
+const parseBTC=v=>{v=String(v).trim().replace(/\s/g,'');if(!v)return 0;if(v.includes(',')&&v.includes('.'))v=v.replace(/\./g,'');v=v.replace(',','.');const n=Number(v);return Number.isFinite(n)&&n>0?Math.round(n*1e8):0};
+const btcList=()=>D().btc||[];
+const btcStats=(skip)=>{let sats=0,cost=0;sorted(btcList()).reverse().forEach(x=>{if(x.id==skip)return;if(x.k=='buy'){sats+=x.s;cost+=x.v}else{const part=sats?Math.min(1,x.s/sats):0;cost-=Math.round(cost*part);sats=Math.max(0,sats-x.s)}});return {sats,cost}};
+const btcPrice=()=>S.btcPrice&&S.btcPrice.v?S.btcPrice:null;
+const agoTxt=ts=>{const m=Math.round((Date.now()-ts)/6e4);if(m<1)return 'baru saja';if(m<60)return m+' menit lalu';const h=Math.round(m/60);if(h<24)return h+' jam lalu';const d=new Date(ts);return d.getDate()+' '+BLN[d.getMonth()].slice(0,3)+' '+pad(d.getHours())+'.'+pad(d.getMinutes())};
+let priceBusy=false,priceErr='';
+const getJSON=async(url)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),7000);try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(tm)}};
+const PRICE_SRC=[
+ ['CoinGecko',async()=>(await getJSON('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=idr')).bitcoin.idr],
+ ['Indodax',async()=>Number((await getJSON('https://indodax.com/api/ticker/btcidr')).ticker.last)],
+ ['Binance',async()=>{const [b,u]=await Promise.all([getJSON('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT'),getJSON('https://open.er-api.com/v6/latest/USD')]);return Number(b.price)*u.rates.IDR}]];
+async function fetchPrice(force){if(priceBusy||inArtifact())return;const p=btcPrice();if(!force&&p&&p.src!='Manual'&&Date.now()-p.at<20000)return;priceBusy=true;priceErr='';refreshBtcViews();
+ let ok=false;for(const [name,f] of PRICE_SRC){try{const v=Math.round(await f());if(v>1e8){S.btcPrice={v,at:Date.now(),src:name};save();ok=true;break}}catch(e){}}
+ if(!ok)priceErr=btcPrice()?'Tidak tersambung ke internet. Memakai harga terakhir.':'Tidak tersambung ke internet. Isi harga manual dulu.';
+ priceBusy=false;refreshBtcViews()}
+function refreshBtcViews(){const w=document.getElementById('btcWrap');if(w)w.innerHTML=btcCard();if(document.getElementById('btcSheet')&&bg.classList.contains('open'))btcDetail(true)}
+const liveTxt=p=>{if(priceBusy)return '<span class="live busy">●</span> Memperbarui…';if(!p)return 'Harga belum tersedia';const fresh=p.src!='Manual'&&Date.now()-p.at<90000;return `<span class="live ${fresh?'on':''}">●</span> ${fresh?'Live':p.src=='Manual'?'Harga manual':'Terakhir'} · ${p.src&&p.src!='Manual'?p.src+' · ':''}${agoTxt(p.at)}`};
+function btcCard(){const st=btcStats(),p=btcPrice();if(!btcList().length)return `<div class="list">${empty('Belum ada catatan Bitcoin','Catat pembelian BTC dari Tokocrypto atau Binance.',['Catat pembelian','id="btcNew"'])}</div>`;
+ const val=p?Math.round(st.sats/1e8*p.v):null,pl=val!=null?val-st.cost:null,pc=st.cost&&pl!=null?pl/st.cost*100:null;
+ return `<button class="box btc" id="btcOpen" style="width:100%;text-align:left;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><small><span class="btc-dot">₿</span> ${fmtBTC(st.sats)} BTC</small>${pl!=null?`<span class="pill ${pl>=0?'up':'down'}">${pl>=0?'▲':'▼'} ${Math.abs(pc||0).toFixed(1).replace('.',',')}%</span>`:''}</div>
+ <b class="num" style="font-size:clamp(22px,6vw,28px);margin-top:6px">${val!=null?rp(val):'—'}</b>
+ <small style="margin-top:2px">Modal ${rp(st.cost)}${pl!=null?` · <span class="${pl>=0?'plus':'minus'}">${pl>=0?'+':''}${rp(pl)}</span>`:''}</small>
+ <small style="margin-top:6px">${p?`1 BTC = ${rp(p.v)}`:''}</small><small style="margin-top:2px">${liveTxt(p)}</small></button>
+ <p class="note" style="text-align:left;margin:6px 2px 0">Tidak dihitung di Total saldo.</p>`}
+function btcDetail(keep){const sy=sh.scrollTop;const st=btcStats(),p=btcPrice(),val=p?Math.round(st.sats/1e8*p.v):null,pl=val!=null?val-st.cost:null,avg=st.sats?Math.round(st.cost/(st.sats/1e8)):0;
+ open(`<div id="btcSheet"><h2 style="margin-top:0">Bitcoin</h2><div class="box btc"><small><span class="btc-dot">₿</span> ${fmtBTC(st.sats)} BTC</small><b class="num" style="font-size:28px">${val!=null?rp(val):'—'}</b>
+ ${pl!=null?`<small class="${pl>=0?'plus':'minus'}" style="margin-top:2px">${pl>=0?'Untung':'Rugi'} ${rp(Math.abs(pl))}${st.cost?' ('+(pl/st.cost*100).toFixed(1).replace('.',',')+'%)':''}</small>`:''}</div>
+ <div class="list" style="margin-top:10px"><div class="row"><div class="t"><div>Modal tersisa</div></div><span class="num">${rp(st.cost)}</span></div>
+ <div class="row"><div class="t"><div>Harga rata-rata beli</div><small>per 1 BTC</small></div><span class="num">${avg?rp(avg):'—'}</span></div>
+ <button class="row" id="btcPrice"><div class="t"><div>Harga sekarang</div><small>${liveTxt(p)}</small></div><span class="num" style="color:var(--blue)">${p?rp(p.v):'Isi'} ›</span></button></div>
+ <button class="btn ghost" id="btcRefresh">${priceBusy?'Memperbarui harga…':'Perbarui sekarang'}</button>${priceErr?`<p class="err">${priceErr}</p>`:''}
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn" id="btcBuy">+ Beli</button><button class="btn ghost" id="btcSell">− Jual</button></div>
+ <span class="lbl">Riwayat</span><div class="list">${sorted(btcList()).map(x=>`<button class="row" data-btc="${esc(x.id)}"><div class="ic">${x.k=='buy'?'↓':'↑'}</div><div class="t"><div>${x.k=='buy'?'Beli':'Jual'} ${fmtBTC(x.s)} BTC</div><small>${fmtD(x.d)} ${x.d.slice(0,4)}${x.n?' · '+esc(x.n):''}</small></div><span class="num">${rp(x.v)}</span></button>`).join('')||empty('Belum ada riwayat','')}</div>
+ <p class="note" style="text-align:left;margin-top:10px">Beli dan jual di sini tidak mengubah saldo akun kas. Harga diperbarui otomatis setiap 30 detik selama halaman ini terbuka.</p></div>`);if(keep)sh.scrollTop=sy}
+let btcKind='buy';
+function btcForm(x){if(demoBlock())return;const k=x?x.k:btcKind,st=btcStats(x&&x.id),p=btcPrice();open(`<h2 style="margin-top:0">${x?'Ubah catatan':k=='buy'?'Beli Bitcoin':'Jual Bitcoin'}</h2><form id="bxf" data-id="${x?esc(x.id):''}" data-k="${k}">
+ <label class="lbl" for="bs">Jumlah BTC</label><input class="inp num" id="bs" inputmode="decimal" placeholder="mis. 0,0015" value="${x?fmtBTC(x.s):''}" autocomplete="off">
+ ${k=='sell'?`<p class="note" style="text-align:left;margin:6px 0 0">Dimiliki: ${fmtBTC(st.sats)} BTC</p>`:''}
+ <label class="lbl" for="bv">${k=='buy'?'Total dibayar (Rupiah)':'Total diterima (Rupiah)'}</label><input class="inp num" id="bv" inputmode="numeric" placeholder="Rp 0" value="${x?fmtIn(x.v):''}">
+ <p class="note" style="text-align:left;margin:6px 0 0" id="bhint">${p?'Harga sekarang 1 BTC = '+rp(p.v):''}</p>
+ <label class="field" style="margin-top:8px">Tanggal<input type="date" id="bd" value="${x?x.d:today()}"></label>
+ <label class="field">Catatan<input id="bn" maxlength="40" list="bplat" placeholder="mis. Tokocrypto" value="${x?esc(x.n):''}"></label><datalist id="bplat"><option value="Tokocrypto"><option value="Binance"></datalist>
+ <p class="err" id="bxerr"></p><button class="btn" type="submit">Simpan</button>${x?'<button class="btn danger" type="button" id="btcDel">Hapus catatan</button>':''}<button class="btn ghost" type="button" id="btcBack">Batal</button></form>`)}
+function priceForm(){const p=btcPrice();open(`<h2 style="margin-top:0">Harga 1 BTC</h2><form id="bpf"><input class="amt num" id="amt" inputmode="numeric" placeholder="Rp 0" value="${p?fmtIn(p.v):''}"><p class="note">Biasanya terisi otomatis saat ada internet. Isi manual jika perlu, misalnya dari aplikasi Tokocrypto.</p><p class="err" id="bperr"></p><button class="btn" type="submit">Simpan harga</button><button class="btn ghost" type="button" id="btcBack">Batal</button></form>`)}
 
 /* ---------- utang & piutang ---------- */
 const accOpts=(sel,none)=>`<option value="">${none}</option>`+D().acc.map(a=>`<option value="${esc(a.id)}" ${a.id==sel?'selected':''}>${esc(a.n)}</option>`).join('');
@@ -453,7 +512,8 @@ document.getElementById('profBtn').onclick=profSheet;
 document.getElementById('fab').onclick=()=>txForm(null);
 
 document.addEventListener('input',e=>{const t=e.target;
- if(t.id=='amt'||t.id=='ai'){t.value=fmtIn(toInt(t.value))}
+ if(t.id=='amt'||t.id=='ai'||t.id=='bv'){t.value=fmtIn(toInt(t.value))}
+ if(t.id=='bs'||t.id=='bv'){const s0=parseBTC(document.getElementById('bs').value),v0=toInt(document.getElementById('bv').value),h=document.getElementById('bhint'),p=btcPrice();if(h)h.textContent=s0&&v0?'Harga Anda: 1 BTC = '+rp(Math.round(v0/(s0/1e8)))+(p?' · sekarang '+rp(p.v):''):s0&&p?'Dengan harga sekarang ≈ '+rp(Math.round(s0/1e8*p.v)):(p?'Harga sekarang 1 BTC = '+rp(p.v):'')}
  if(t.id=='q'){q=t.value;document.getElementById('txl').innerHTML=txList()}});
 
 document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
@@ -490,6 +550,12 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
  else if(f.id=='pyf'){const d=P().debt.find(z=>z.id==curDebt),id=f.dataset.id,old=id?d.pay.find(x=>x.id==id):null,v=toInt(document.getElementById('amt').value),max=debtLeft(d)+(old?old.v:0),err=document.getElementById('pyerr');
   if(!v){err.textContent='Isi jumlahnya dulu.';return}if(v>max){err.textContent='Melebihi sisa ('+rp(max)+').';return}
   const rec={id:id||uid(),d:document.getElementById('dt').value||today(),v,acc:document.getElementById('pa').value,t:old?old.t:Date.now()};d.pay=d.pay.filter(x=>x.id!=rec.id);d.pay.push(rec);save();render();debtDetail(curDebt)}
+ else if(f.id=='bxf'){const g=i=>document.getElementById(i),sats=parseBTC(g('bs').value),v=toInt(g('bv').value),err=g('bxerr'),k=f.dataset.k,id=f.dataset.id;
+  if(!sats){err.textContent='Isi jumlah BTC, misalnya 0,0015.';return}if(!v){err.textContent='Isi total Rupiahnya.';return}
+  if(k=='sell'){const have=btcStats(id).sats;if(sats>have){err.textContent='Melebihi BTC yang dimiliki ('+fmtBTC(have)+' BTC).';return}}
+  const p=P();if(!p.btc)p.btc=[];const old=id?p.btc.find(x=>x.id==id):null;p.btc=p.btc.filter(x=>x.id!=id);p.btc.push({id:id||uid(),k,d:g('bd').value||today(),s:sats,v,n:g('bn').value.trim(),t:old?old.t:Date.now()});
+  save();render();btcDetail();if(!btcPrice())fetchPrice(true)}
+ else if(f.id=='bpf'){const v=toInt(document.getElementById('amt').value);if(v<1e6){document.getElementById('bperr').textContent='Harga terlalu kecil. Isi harga 1 BTC dalam Rupiah.';return}S.btcPrice={v,at:Date.now(),src:'Manual'};priceErr='';save();render();btcDetail()}
  else if(f.dataset.cadd){const k=f.dataset.cadd,inp=f.querySelector('input'),n=inp.value.trim();if(!n)return;const c=P().cats[k];if(!c.some(x=>x.toLowerCase()==n.toLowerCase()))c.push(n);save();catMgr()}
 });
 
@@ -545,6 +611,15 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  else if(t.id=='wipe')open(`<h2 style="margin-top:0">Hapus semua data?</h2><p style="color:var(--mute)">Semua profil, akun dan transaksi di perangkat ini akan hilang. Buat backup dulu jika masih diperlukan.</p><button class="btn danger" id="wipe2">Lanjutkan</button><button class="btn ghost" id="cls">Batal</button>`);
  else if(t.id=='wipe2')open(`<h2 style="margin-top:0">Yakin? Tidak bisa dibatalkan.</h2><button class="btn danger" id="wipeYes">Ya, hapus semua</button><button class="btn ghost" id="cls">Batal</button>`);
  else if(t.id=='wipeYes'){S={profiles:[],active:null,demo:false};save();close();location.hash='';render()}
+ else if(t.id=='btcNew'){btcKind='buy';btcList().length?btcDetail():btcForm()}
+ else if(t.id=='btcOpen'){btcDetail();fetchPrice(false)}
+ else if(t.id=='btcBuy'){btcKind='buy';btcForm()}
+ else if(t.id=='btcSell'){if(!btcStats().sats){info('Belum ada BTC','Catat pembelian dulu sebelum mencatat penjualan.');return}btcKind='sell';btcForm()}
+ else if(t.id=='btcBack')btcDetail();
+ else if(t.id=='btcPrice'){if(!demoBlock())priceForm()}
+ else if(t.id=='btcRefresh'){if(inArtifact()){priceErr='Di prototipe Claude harga tidak bisa diambil dari internet. Coba di aplikasi Flow di Home Screen.';btcDetail(true)}else fetchPrice(true)}
+ else if(t.dataset.btc){const x=btcList().find(z=>z.id==t.dataset.btc);if(x)btcForm(x)}
+ else if(t.id=='btcDel'){const id=document.getElementById('bxf').dataset.id,p=P();const keep=p.btc.filter(x=>x.id!=id);const prev=p.btc;p.btc=keep;let ok=true;{let s2=0;sorted(keep).reverse().forEach(x=>{s2+=x.k=='buy'?x.s:-x.s;if(s2<0)ok=false})}if(!ok){p.btc=prev;document.getElementById('bxerr').textContent='Tidak bisa dihapus: penjualan setelahnya akan melebihi BTC yang dimiliki.';return}save();render();btcDetail()}
  else if(t.dataset.soon)info('Belum tersedia',`Fitur ini dibuat di <b>Tahap ${t.dataset.soon}</b>.`);
  else if(t.id=='cls')close();
  else if(t.id=='accMgr')accMgr();
@@ -565,6 +640,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
 });
 document.addEventListener('change',e=>{if(e.target.id!='rsFile')return;const f=e.target.files[0];if(!f)return;if(f.size>20e6){document.getElementById('rserr').textContent='File terlalu besar.';return}const r=new FileReader();r.onload=()=>checkBackup(r.result);r.onerror=()=>{document.getElementById('rserr').textContent='File tidak bisa dibaca.'};r.readAsText(f)});
 addEventListener('hashchange',render);
+const btcVisible=()=>document.visibilityState=='visible'&&S.profiles.length&&btcList().length&&(route()=='anggaran'||document.getElementById('btcSheet'));
+setInterval(()=>{if(!btcVisible()||priceBusy)return;const p=btcPrice();if(!p||p.src=='Manual'||Date.now()-p.at>=30000)fetchPrice(true);else refreshBtcViews()},10000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&S.profiles.length&&btcList().length)fetchPrice(false)});
+addEventListener('hashchange',()=>{if(route()=='anggaran'&&btcList().length)fetchPrice(false)});
+if(S.profiles.length&&btcList().length)setTimeout(()=>fetchPrice(false),300);
 try{if('serviceWorker' in navigator&&!inArtifact()&&(location.protocol=='https:'||location.hostname=='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 render();
 }
